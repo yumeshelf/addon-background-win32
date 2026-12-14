@@ -1,0 +1,75 @@
+name: CI and Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-test-release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust targets
+        shell: pwsh
+        run: |
+          rustup target add x86_64-pc-windows-msvc
+          rustup target add i686-pc-windows-msvc
+
+      - name: Run unit tests
+        shell: pwsh
+        run: cargo test --workspace --lib --bins
+
+      - name: Build x64 release binaries
+        shell: pwsh
+        run: cargo build --release --target x86_64-pc-windows-msvc
+
+      - name: Build x86 release binaries
+        shell: pwsh
+        run: cargo build --release --target i686-pc-windows-msvc -p background-win32-hook -p background-win32-helper-x86 -p dummy-win32-app
+
+      - name: Run dual-arch live Win32 integration tests
+        shell: pwsh
+        run: cargo test -p background-win32-launcher --test integration_hook
+
+      - name: Package universal Windows release zip and SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $tag = if ($env:GITHUB_REF -like "refs/tags/v*") { $env:GITHUB_REF_NAME } else { "dev" }
+          $stage = Join-Path $env:RUNNER_TEMP "bg-win32-pkg"
+          $outDir = Join-Path $PWD "dist"
+          New-Item -ItemType Directory -Path $stage -Force | Out-Null
+          New-Item -ItemType Directory -Path $outDir -Force | Out-Null
+
+          Copy-Item "manifest.json" (Join-Path $stage "manifest.json")
+          Copy-Item "target/x86_64-pc-windows-msvc/release/background-win32-launcher.exe" (Join-Path $stage "background-win32-launcher.exe")
+          Copy-Item "target/x86_64-pc-windows-msvc/release/background_win32_hook.dll" (Join-Path $stage "background-win32-hook-x64.dll")
+          Copy-Item "target/i686-pc-windows-msvc/release/background-win32-helper-x86.exe" (Join-Path $stage "background-win32-helper-x86.exe")
+          Copy-Item "target/i686-pc-windows-msvc/release/background_win32_hook.dll" (Join-Path $stage "background-win32-hook-x86.dll")
+
+          $zipName = "background-win32-$tag-win32.zip"
+          $zipPath = Join-Path $outDir $zipName
+          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zipPath -Force
+
+          $hash = (Get-FileHash -Path $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $zipName" | Set-Content -Path (Join-Path $outDir "SHA256SUMS.txt") -Encoding ascii
+          Write-Host "Packaged $zipName (SHA-256: $hash)"
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $zipPath = "dist/background-win32-$tag-win32.zip"
+          $sumsPath = "dist/SHA256SUMS.txt"
+          gh release create $tag $zipPath $sumsPath --title "Background Runner (Win32 Hook) $tag" --generate-notes
