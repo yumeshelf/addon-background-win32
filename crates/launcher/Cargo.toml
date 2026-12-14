@@ -1,0 +1,15 @@
+[package]
+name = "background-win32-launcher"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "background-win32-launcher"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+getrandom.workspace = true
+windows-sys.workspace = true

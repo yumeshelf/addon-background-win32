@@ -1,0 +1,13 @@
+[package]
+name = "background-win32-hook"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[lib]
+name = "background_win32_hook"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+windows-sys.workspace = true
