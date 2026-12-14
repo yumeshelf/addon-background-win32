@@ -1,0 +1,31 @@
+{
+  "manifestVersion": 1,
+  "id": "background-win32",
+  "name": "Background Runner (Win32 Hook)",
+  "version": "1.0.0",
+  "author": "YumeShelf",
+  "description": "Keeps unfocused Windows games (Unity, Wolf RPG, Ren'Py, DirectX, classic RPG Maker) running using a dual-arch Win32 hook.",
+  "category": "utility",
+  "engineCompatibility": [
+    "Unity",
+    "Wolf RPG",
+    "Ren'Py",
+    "Unreal Engine",
+    "Godot",
+    "Flash",
+    "Others",
+    { "tag": "RPGM", "variants": ["xp", "vx", "vx-ace", "2000", "2003"] }
+  ],
+  "strategy": "companion",
+  "variants": [
+    {
+      "id": "win32-universal",
+      "os": ["win32"],
+      "arch": ["x64", "x86"],
+      "downloadUrl": "https://github.com/yumeshelf/addon-background-win32/releases/download/v1.0.0/background-win32-v1.0.0-win32.zip",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "entryPoint": "background-win32-launcher.exe"
+    }
+  ],
+  "readmeUrl": "https://raw.githubusercontent.com/yumeshelf/addon-background-win32/main/README.md"
+}
