@@ -50,6 +50,8 @@ jobs:
           New-Item -ItemType Directory -Path $outDir -Force | Out-Null
 
           Copy-Item "manifest.json" (Join-Path $stage "manifest.json")
+          Copy-Item "LICENSE" (Join-Path $stage "LICENSE")
+          Copy-Item "README.md" (Join-Path $stage "README.md")
           Copy-Item "target/x86_64-pc-windows-msvc/release/background-win32-launcher.exe" (Join-Path $stage "background-win32-launcher.exe")
           Copy-Item "target/x86_64-pc-windows-msvc/release/background_win32_hook.dll" (Join-Path $stage "background-win32-hook-x64.dll")
           Copy-Item "target/i686-pc-windows-msvc/release/background-win32-helper-x86.exe" (Join-Path $stage "background-win32-helper-x86.exe")
