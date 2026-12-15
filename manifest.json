@@ -25,7 +25,7 @@
       "os": ["win32"],
       "arch": ["x64", "x86"],
       "downloadUrl": "https://github.com/yumeshelf/addon-background-win32/releases/download/v1.0.1/background-win32-v1.0.1-win32.zip",
-      "sha256": "33de71974607f8e790deb09259249138d119d9eaa20895bcc261d92f2c490f4a",
+      "sha256": "f879d2bc39f082a83455f5bfef5232c7c614e53748c2f1c90d522b7244952b98",
       "entryPoint": "background-win32-launcher.exe"
     }
   ],
