@@ -1,2 +1,4 @@
 /target/
 *.pdb
+.agents/
+skills-lock.json
